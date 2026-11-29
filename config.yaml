@@ -16,29 +16,9 @@ devices:
       tx_delay: 50ms
       init_commands: ["ATSP6"]
     sensors:
-      # --- Mode 01 standard (ECM) ---
+      # --- Conduite temps réel (Mode 01) ---
       - { key: rpm, preset: rpm, update_interval: 1s }
       - { key: speed, preset: speed, update_interval: 1s }
-
-      - key: coolant_temp
-        mode: "01"
-        pid: "67"
-        formula: "b-40"
-        unit: "°C"
-        device_class: temperature
-        state_class: measurement
-        accuracy_decimals: 0
-        update_interval: 10s
-
-      - key: ambient_temp
-        mode: "01"
-        pid: "46"
-        formula: "a-40"
-        unit: "°C"
-        device_class: temperature
-        state_class: measurement
-        accuracy_decimals: 0
-        update_interval: 30s
 
       - key: fuel_rate
         mode: "01"
@@ -50,7 +30,158 @@ devices:
         icon: mdi:fuel
         update_interval: 2s
 
-      # --- Mode 22 Compteur (CLU/DASH : 7C6 -> 7CE) ---
+      - key: engine_load
+        mode: "01"
+        pid: "04"
+        formula: "a*0.392157"
+        unit: "%"
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 2s
+
+      - key: map_pressure
+        mode: "01"
+        pid: "0B"
+        formula: "a"
+        unit: "kPa"
+        device_class: pressure
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 2s
+
+      - key: throttle_pos
+        mode: "01"
+        pid: "11"
+        formula: "a*0.392157"
+        unit: "%"
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 2s
+
+      # --- Températures & fluides (Mode 01) ---
+      - key: coolant_temp
+        mode: "01"
+        pid: "67"
+        formula: "b-40"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 10s
+
+      - key: intake_temp
+        mode: "01"
+        pid: "0F"
+        formula: "a-40"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 15s
+
+      - key: ambient_temp
+        mode: "01"
+        pid: "46"
+        formula: "a-40"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 30s
+
+      - key: catalyst_temp
+        mode: "01"
+        pid: "3C"
+        formula: "(a*256+b)*0.1-40"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 15s
+
+      # --- Injection & diagnostic moteur (Mode 01) ---
+      - key: stft_bank1
+        mode: "01"
+        pid: "06"
+        formula: "(a-128)*0.78125"
+        unit: "%"
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 10s
+
+      - key: ltft_bank1
+        mode: "01"
+        pid: "07"
+        formula: "(a-128)*0.78125"
+        unit: "%"
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 30s
+
+      - key: fuel_rail_pressure
+        mode: "01"
+        pid: "23"
+        formula: "(a*256+b)*10"
+        unit: "kPa"
+        device_class: pressure
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 10s
+
+      - key: baro_pressure
+        mode: "01"
+        pid: "33"
+        formula: "a"
+        unit: "kPa"
+        device_class: atmospheric_pressure
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 60s
+
+      - key: control_module_voltage
+        mode: "01"
+        pid: "42"
+        formula: "(a*256+b)*0.001"
+        unit: "V"
+        device_class: voltage
+        state_class: measurement
+        accuracy_decimals: 2
+        update_interval: 30s
+
+      - key: engine_runtime
+        mode: "01"
+        pid: "1F"
+        formula: "a*256+b"
+        unit: "s"
+        device_class: duration
+        state_class: total_increasing
+        accuracy_decimals: 0
+        update_interval: 30s
+
+      # --- ECM Hyundai (Mode 22 : 7E0 -> 7E8) ---
+      - key: oil_temp
+        mode: "22"
+        pid: "E001"
+        pre_commands: ["ATSH7E0"]
+        formula: "g*0.75-48"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 15s
+
+      - key: ecm_battery_voltage
+        mode: "22"
+        pid: "E001"
+        pre_commands: ["ATSH7E0"]
+        formula: "e*0.0681176"
+        unit: "V"
+        device_class: voltage
+        state_class: measurement
+        accuracy_decimals: 2
+        update_interval: 30s
+
+      # --- Compteur / DASH (Mode 22 : 7C6 -> 7CE) ---
       - key: odometer
         mode: "22"
         pid: "B002"
@@ -86,3 +217,24 @@ devices:
         accuracy_decimals: 2
         entity_category: diagnostic
         update_interval: 30s
+
+      # --- Boîte DCT (Mode 22 : 7E1 -> 7E9) ---
+      - key: dct_engine_torque
+        mode: "22"
+        pid: "01A4"
+        pre_commands: ["ATSH7E1"]
+        formula: "e*0.392157"
+        unit: "%"
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 2s
+
+      - key: dct_current_gear
+        mode: "22"
+        pid: "01A4"
+        pre_commands: ["ATSH7E1"]
+        formula: "x"
+        unit: ""
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 2s
