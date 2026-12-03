@@ -158,6 +158,49 @@ devices:
         accuracy_decimals: 0
         update_interval: 30s
 
+      # --- OBFCM constructeur (Mode 09 : 7DF -> 7E8) ---
+      - key: obfcm_recent_distance
+        mode: "09"
+        pid: "17"
+        pre_commands: ["ATSH7DF"]
+        formula: "(b*16777216+c*65536+d*256+e)*0.1"
+        unit: "km"
+        device_class: distance
+        state_class: total_increasing
+        accuracy_decimals: 1
+        update_interval: 60s
+
+      - key: obfcm_total_distance
+        mode: "09"
+        pid: "17"
+        pre_commands: ["ATSH7DF"]
+        formula: "(f*16777216+g*65536+h*256+i)*0.1"
+        unit: "km"
+        device_class: distance
+        state_class: total_increasing
+        accuracy_decimals: 1
+        update_interval: 60s
+
+      - key: obfcm_recent_fuel
+        mode: "09"
+        pid: "17"
+        pre_commands: ["ATSH7DF"]
+        formula: "(j*16777216+k*65536+l*256+m)*0.01"
+        unit: "L"
+        state_class: total_increasing
+        accuracy_decimals: 2
+        update_interval: 60s
+
+      - key: obfcm_total_fuel
+        mode: "09"
+        pid: "17"
+        pre_commands: ["ATSH7DF"]
+        formula: "(n*16777216+o*65536+p*256+q)*0.01"
+        unit: "L"
+        state_class: total_increasing
+        accuracy_decimals: 2
+        update_interval: 60s
+
       # --- ECM Hyundai (Mode 22 : 7E0 -> 7E8) ---
       - key: oil_temp
         mode: "22"
@@ -233,7 +276,7 @@ devices:
         mode: "22"
         pid: "01A4"
         pre_commands: ["ATSH7E1"]
-        formula: "x"
+        formula: "v"
         unit: ""
         state_class: measurement
         accuracy_decimals: 0
